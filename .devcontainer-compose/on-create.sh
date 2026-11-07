@@ -2,8 +2,15 @@
 set -euo pipefail
 
 # Install dependencies
-sudo apt-get update
-sudo apt-get install graphviz postgresql-client python3-dev shellcheck swig zstd
+sudo apt-get update -y
+sudo apt-get install -y \
+    graphviz \
+    groonga \
+    libvirt-dev \
+    postgresql-client \
+    python3-dev \
+    shellcheck \
+    swig
 
 # Configuration PATH
 mkdir -p ~/.local/bin
@@ -36,10 +43,10 @@ curl -fsSL -o - "https://github.com/dandavison/delta/releases/download/${DELTA_V
 chmod +x ~/.local/bin/delta
 
 # Install edit
-#EDIT_URL="https://api.github.com/repos/microsoft/edit/releases?per_page=1"
-EDIT_VERSION="v1.2.0"
-curl -fsSL -o - "https://github.com/microsoft/edit/releases/download/${EDIT_VERSION}/edit-${EDIT_VERSION#v}-x86_64-linux-gnu.tar.zst" | \
-    tar --zstd -xf - -O "edit" > ~/.local/bin/edit
+EDIT_URL="https://api.github.com/repos/microsoft/edit/releases?per_page=1"
+EDIT_VERSION=$(curl -fsSL -H "${GITHUB_HEADER_ACCEPT}" -H "${GITHUB_HEADER_VERSION}" "${EDIT_URL}" | jq -r '.[0].tag_name')
+curl -fsSL -o - "https://github.com/microsoft/edit/releases/download/${EDIT_VERSION}/edit-${EDIT_VERSION#v}-x86_64-linux-gnu.tar.gz" | \
+    tar -zxf - -O "edit" > ~/.local/bin/edit
 chmod +x ~/.local/bin/edit
 
 # Install lefthook
@@ -48,6 +55,9 @@ LEFTHOOK_VERSION=$(curl -fsSL -H "${GITHUB_HEADER_ACCEPT}" -H "${GITHUB_HEADER_V
 curl -fsSL -o - "https://github.com/evilmartians/lefthook/releases/download/${LEFTHOOK_VERSION}/lefthook_${LEFTHOOK_VERSION#v}_Linux_x86_64.gz" | \
     gzip -c -d > ~/.local/bin/lefthook
 chmod +x ~/.local/bin/lefthook
+
+# Install task
+sh -c "$(curl -fsSL https://taskfile.dev/install.sh)" -- -d -b ~/.local/bin
 
 # Install yq
 YQ_URL="https://api.github.com/repos/mikefarah/yq/releases?per_page=1"
@@ -62,5 +72,5 @@ curl -fsSL -o - "https://astral.sh/uv/install.sh" | sh
 # Setup environment
 #uv sync --all-groups --all-packages
 
-# Install python 3.13, 3.14
-uv python install 3.13 3.14
+# Install python 3.13, 3.14 3.15
+uv python install 3.13 3.14 3.15
