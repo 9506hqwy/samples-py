@@ -68,6 +68,7 @@ ignore = [
 
 [tool.uv.workspace]
 members = [
+  "babel/i18n",
   "ctypes/groonga",
   "grpcio/client",
   "grpcio/server",

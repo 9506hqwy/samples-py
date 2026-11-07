@@ -1,0 +1,17 @@
+version: '3'
+
+tasks:
+  pot-init:
+    cmd: uv run pybabel extract -o src/i18n/messages.pot src/__main__.py
+
+  po-init:
+    cmd: uv run pybabel init -i src/i18n/messages.pot -d src/i18n/ -l ja
+
+  po-update:
+    cmd: uv run pybabel update -i src/i18n/messages.pot -d src/i18n/
+
+  po-compile:
+    cmd: uv run pybabel compile -d src/i18n/
+
+  run:
+    cmd: uv run -m babel_i18n
